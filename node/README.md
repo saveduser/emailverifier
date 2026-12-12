@@ -5,7 +5,7 @@
 [![NPM Downloads](https://img.shields.io/npm/dm/@anclp/email-verifier)](https://www.npmjs.com/package/@anclp/email-verifier)
 [![Publish to npm](https://github.com/saveduser/email-verifier/actions/workflows/release.yml/badge.svg)](https://github.com/saveduser/email-verifier/actions/workflows/release.yml)
 
-Ultra-fast email verification for Node.js, powered by a Go-compiled native engine. (source: https://github.com/saveduser/go_email_verifier)
+Ultra-fast email verification for Node.js, powered by a Go-compiled native engine. (source: https://github.com/saveduser/emailverifier)
 
 ## Installation
 

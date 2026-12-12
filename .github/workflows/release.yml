@@ -35,7 +35,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y build-essential
 
       - name: Build shared library
-        run: go build -o libverifier.${{ matrix.ext }} -buildmode=c-shared .
+        working-directory: go
+        run: go build -o ../libverifier.${{ matrix.ext }} -buildmode=c-shared .
         env:
           CGO_ENABLED: 1
 

@@ -3,7 +3,7 @@ package test_go_pointers
 import (
 	"testing"
 
-	"github.com/saveduser/emailverifier/recordchecker"
+	"github.com/saveduser/emailverifier/go/recordchecker"
 )
 
 func TestEmailVerifier(t *testing.T) {
@@ -24,7 +24,7 @@ func TestEmailVerifier(t *testing.T) {
 		t.Errorf("Expected MX records, got none")
 	}
 
-	result, err = email.Verify(badEmail)
+	result, err = recordchecker.Verify(badEmail)
 	if err != nil {
 		t.Errorf("Unexpected error: %v", err)
 	}

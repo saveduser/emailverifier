@@ -19,8 +19,9 @@ Each package has its own README with install/usage details:
 
 ## Repository structure
 
-- `main.go` — C bridge exported for FFI consumers
-- `recordchecker/`, `spamfilter/`, `httpclient/` — Go verification logic
+- `go/` — Go module (`github.com/saveduser/emailverifier/go`), the core verification library + C-shared bridge
+  - `main.go` — C bridge exported for FFI consumers
+  - `recordchecker/`, `spamfilter/`, `httpclient/` — verification logic
 - `nodejs/` — Node.js package (`@anclp/email-verifier`)
 - `python/` — Python package (WIP)
 - `.github/workflows/` — release/build/publish workflows
@@ -40,13 +41,13 @@ Requirements: Go 1.21+ (with CGO enabled for shared-library builds).
 
 ```bash
 # Linux
-go build -o libverifier.so -buildmode=c-shared .
+go build -C go -o ../libverifier.so -buildmode=c-shared .
 
 # Windows
-go build -o libverifier.dll -buildmode=c-shared .
+go build -C go -o ../libverifier.dll -buildmode=c-shared .
 
 # macOS
-go build -o libverifier.dylib -buildmode=c-shared .
+go build -C go -o ../libverifier.dylib -buildmode=c-shared .
 ```
 
 For Node.js package development, see [`nodejs/README.md`](./nodejs/README.md).

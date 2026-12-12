@@ -9,17 +9,41 @@ permissions:
 
 jobs:
   build:
-    name: Build shared library (${{ matrix.os }})
+    name: Build shared library (${{ matrix.target }})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          - target: linux-x64
+            os: ubuntu-latest
+            goos: linux
+            goarch: amd64
             ext: so
-          - os: windows-latest
+            cc: ""
+          - target: linux-arm64
+            os: ubuntu-latest
+            goos: linux
+            goarch: arm64
+            ext: so
+            cc: aarch64-linux-gnu-gcc
+          - target: windows-x64
+            os: windows-latest
+            goos: windows
+            goarch: amd64
             ext: dll
-          - os: macos-latest
+            cc: ""
+          - target: darwin-x64
+            os: macos-latest
+            goos: darwin
+            goarch: amd64
             ext: dylib
+            cc: ""
+          - target: darwin-arm64
+            os: macos-latest
+            goos: darwin
+            goarch: arm64
+            ext: dylib
+            cc: ""
 
     steps:
       - name: Checkout
@@ -30,23 +54,34 @@ jobs:
         with:
           go-version: '1.24.6'
 
-      - name: Install C compiler (Linux)
-        if: matrix.os == 'ubuntu-latest'
+      - name: Install C compiler (Linux x64)
+        if: matrix.target == 'linux-x64'
         run: sudo apt-get update && sudo apt-get install -y build-essential
+
+      - name: Install C cross-compiler (Linux arm64)
+        if: matrix.target == 'linux-arm64'
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
 
       - name: Build shared library
         working-directory: go
-        run: go build -o ../libverifier.${{ matrix.ext }} -buildmode=c-shared .
+        run: |
+          if [ -n "${{ matrix.cc }}" ]; then
+            export CC="${{ matrix.cc }}"
+          fi
+          go build -o ../libverifier-${{ matrix.target }}.${{ matrix.ext }} -buildmode=c-shared .
+        shell: bash
         env:
           CGO_ENABLED: 1
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: libverifier-${{ matrix.ext }}
+          name: libverifier-${{ matrix.target }}
           path: |
-            libverifier.${{ matrix.ext }}
-            libverifier.h
+            libverifier-${{ matrix.target }}.${{ matrix.ext }}
+            libverifier-${{ matrix.target }}.h
 
   publish-nodejs:
     name: Publish Node.js package

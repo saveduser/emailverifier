@@ -31,12 +31,25 @@ if (isValid) {
 
 ## Batch Verification ⚡
 
-For high-volume processing, use the `verifyEmailsBatch` method. This uses Go's native goroutines to verify thousands of emails in parallel, bypassing the overhead of the Node.js event loop.
+For high-volume processing, use the `verifyEmailsBatch` method. This uses Go's native goroutines to verify thousands of emails in parallel, bypassing the overhead of the Node.js event loop. Domains are deduplicated, so addresses sharing a domain require only one DNS lookup.
 
 ### Usage
 
 ```javascript
-const { verifyEmailsBatch } = require('@anclp/email-verifier');
+const {
+  verifyEmail,
+  verifyEmailCode,
+  verifyEmailsBatch,
+  verifyEmailsBatchDetailed,
+  verifyEmailsBatchDetailedAsync,
+  verifyEmailsBatchSummary,
+} = require('@anclp/email-verifier');
+
+// Boolean single check (inconclusive errors return false)
+const isValid = verifyEmail("test@example.com");
+
+// Raw single status code: 1 = valid, 0 = definitive failure, -1 = inconclusive
+const code = verifyEmailCode("test@example.com");
 
 const emails = [
   "valid@gmail.com",
@@ -44,12 +57,22 @@ const emails = [
   "fake@nonexistent-domain.org"
 ];
 
+// Boolean results, in input order: [true, false, false]
 const results = verifyEmailsBatch(emails);
 
-// results is an array of booleans: [true, false, false]
-results.forEach((isValid, index) => {
-  console.log(`${emails[index]}: ${isValid ? '✅ Valid' : '❌ Invalid'}`);
+// Structured results with optional tuning (workers, timeoutMs, maxRetries, retryDelayMs, batchTimeoutMs)
+const detailed = verifyEmailsBatchDetailed(emails, {
+  workers: 20,
+  timeoutMs: 3000,
+  maxRetries: 3,
 });
+
+// Non-blocking async batch verification (runs off the Node.js event loop)
+const asyncDetailed = await verifyEmailsBatchDetailedAsync(emails);
+```
+
+> Scope: verification checks domain-level DNS mail routing (MX, with an A/AAAA
+> fallback). It does not prove that an individual mailbox exists.
 
 
 Performance Metrics

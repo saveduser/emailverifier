@@ -1,3 +1,5 @@
+//go:build integration
+
 package test_go_pointers
 
 import (
@@ -35,9 +37,9 @@ func TestEmailSpamFilter(t *testing.T) {
 		return
 	}
 	// log result
-	t.Logf("Result for %s: %+v", goodEmail, result)
-	if result.IsDisposable {
-		t.Errorf("Expected disposable email, got valid")
+	t.Logf("Result for %s: %+v", badEmail, result)
+	if !result.IsDisposable {
+		t.Errorf("Expected disposable email, got %+v", result)
 	}
 
 }

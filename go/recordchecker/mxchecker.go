@@ -2,6 +2,7 @@ package recordchecker
 
 import (
 	"context"
+	"errors"
 	"log"
 	"net"
 	"strings"
@@ -70,7 +71,10 @@ func lookupMXWithRetry(domain string, maxRetries int) (bool, error) {
 		}
 
 		delay := time.Second * time.Duration(1<<attempt)
-
+		var dnsErr *net.DNSError
+		if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
+			return false, err
+		}
 		log.Printf(
 			"DNS lookup failed for %s (attempt %d/%d): %v. Retrying in %v",
 			domain,
@@ -110,7 +114,7 @@ func VerifyBatch(emails []string) []bool {
 		domains = append(domains, domain)
 	}
 
-	const workers = 20
+	const workers = 80
 
 	type Job struct {
 		Index  int

@@ -161,3 +161,46 @@ func TestVerifyBatchJSONNilContext(t *testing.T) {
 		t.Fatal("expected JSON output")
 	}
 }
+
+func TestVerifyBatchJSONWithOptions(t *testing.T) {
+	attempts := 0
+	useExportResolver(t, exportStub{mxFn: func(_ context.Context, name string) ([]*net.MX, error) {
+		attempts++
+		if attempts == 1 {
+			return nil, &net.DNSError{Err: "temporary error", Name: name, IsTemporary: true}
+		}
+		return []*net.MX{{Host: "mx.example.com.", Pref: 10}}, nil
+	}})
+
+	// With maxRetries=0, the first transient failure is not retried.
+	rawNoRetry := verifyBatchJSONWithOptions(context.Background(), `["a@example.com"]`, `{"maxRetries":0,"workers":2}`)
+	var noRetry []recordchecker.Result
+	if err := json.Unmarshal([]byte(rawNoRetry), &noRetry); err != nil {
+		t.Fatalf("invalid JSON %q: %v", rawNoRetry, err)
+	}
+	if len(noRetry) != 1 || noRetry[0].Status != recordchecker.StatusDNSFailure {
+		t.Fatalf("expected dns_failure with maxRetries=0, got %+v", noRetry)
+	}
+
+	// With maxRetries=1, the second attempt succeeds.
+	attempts = 0
+	rawWithRetry := verifyBatchJSONWithOptions(context.Background(), `["a@example.com"]`, `{"maxRetries":1,"retryDelayMs":1}`)
+	var withRetry []recordchecker.Result
+	if err := json.Unmarshal([]byte(rawWithRetry), &withRetry); err != nil {
+		t.Fatalf("invalid JSON %q: %v", rawWithRetry, err)
+	}
+	if len(withRetry) != 1 || withRetry[0].Status != recordchecker.StatusValid {
+		t.Fatalf("expected valid with maxRetries=1, got %+v", withRetry)
+	}
+}
+
+func TestVerifyBatchJSONWithOptionsMalformed(t *testing.T) {
+	useExportResolver(t, exportStub{})
+
+	if got := verifyBatchJSONWithOptions(context.Background(), `["a@example.com"]`, "not json"); got != "[]" {
+		t.Fatalf("got %q, want []", got)
+	}
+	if got := verifyBatchJSONWithOptions(context.Background(), `[]`, `null`); got != "[]" {
+		t.Fatalf("got %q, want []", got)
+	}
+}

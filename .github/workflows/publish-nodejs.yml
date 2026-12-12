@@ -25,11 +25,23 @@ jobs:
           path: nodejs
           merge-multiple: true
 
+      - name: Normalize shared header
+        run: |
+          if [ -f libverifier-linux-x64.h ]; then
+            cp libverifier-linux-x64.h libverifier.h
+          fi
+          rm -f libverifier-*.h
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org/'
+
+      - name: Install dependencies and run contract tests
+        run: |
+          npm ci
+          node --test contract.test.js
 
       - name: Ensure npm supports staged publishing
         run: npm install -g npm@^11.15.0

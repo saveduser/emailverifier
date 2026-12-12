@@ -8,6 +8,7 @@ import "C"
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -48,12 +49,61 @@ func verifyCode(parent context.Context, email string) int {
 	return 0
 }
 
+type batchOptionsJSON struct {
+	Workers        *int `json:"workers,omitempty"`
+	TimeoutMs      *int `json:"timeoutMs,omitempty"`
+	MaxRetries     *int `json:"maxRetries,omitempty"`
+	RetryDelayMs   *int `json:"retryDelayMs,omitempty"`
+	BatchTimeoutMs *int `json:"batchTimeoutMs,omitempty"`
+}
+
+func parseBatchOptions(raw string) (recordchecker.Options, bool) {
+	opts := exporterOptions()
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || trimmed == "null" {
+		return opts, true
+	}
+
+	var cfg batchOptionsJSON
+	if err := json.Unmarshal([]byte(trimmed), &cfg); err != nil {
+		return opts, false
+	}
+
+	if cfg.Workers != nil {
+		opts.Workers = *cfg.Workers
+	}
+	if cfg.TimeoutMs != nil {
+		opts.Timeout = time.Duration(*cfg.TimeoutMs) * time.Millisecond
+	}
+	if cfg.MaxRetries != nil {
+		opts.MaxRetries = *cfg.MaxRetries
+	}
+	if cfg.RetryDelayMs != nil {
+		opts.RetryDelay = time.Duration(*cfg.RetryDelayMs) * time.Millisecond
+	}
+	if cfg.BatchTimeoutMs != nil {
+		opts.BatchTimeout = time.Duration(*cfg.BatchTimeoutMs) * time.Millisecond
+	}
+	return opts, true
+}
+
 // verifyBatchJSON is the pure-Go implementation behind the C VerifyBatch
 // export. Malformed input and serialization failures yield "[]" so callers
 // always receive valid JSON.
 func verifyBatchJSON(parent context.Context, payload string) string {
+	return verifyBatchJSONWithOptions(parent, payload, "")
+}
+
+// verifyBatchJSONWithOptions is the pure-Go implementation behind
+// VerifyBatchWithOptions.
+func verifyBatchJSONWithOptions(parent context.Context, payload string, optionsPayload string) string {
 	if parent == nil {
 		parent = context.Background()
+	}
+
+	opts, ok := parseBatchOptions(optionsPayload)
+	if !ok {
+		return "[]"
 	}
 
 	var emails []string
@@ -61,8 +111,12 @@ func verifyBatchJSON(parent context.Context, payload string) string {
 		return "[]"
 	}
 
-	opts := exporterOptions()
-	ctx, cancel := context.WithTimeout(parent, opts.BatchTimeout)
+	batchTimeout := opts.BatchTimeout
+	if batchTimeout <= 0 {
+		batchTimeout = recordchecker.DefaultOptions().BatchTimeout
+	}
+
+	ctx, cancel := context.WithTimeout(parent, batchTimeout)
 	defer cancel()
 
 	results, _ := recordchecker.VerifyBatchContext(ctx, emails, opts)
@@ -105,6 +159,25 @@ func VerifyBatch(cJsonEmails *C.char) *C.char {
 		return C.CString("[]")
 	}
 	return C.CString(verifyBatchJSON(context.Background(), C.GoString(cJsonEmails)))
+}
+
+// VerifyBatchWithOptions checks a JSON array of addresses using JSON-encoded
+// options (workers, timeoutMs, maxRetries, retryDelayMs, batchTimeoutMs) and
+// returns a JSON array of structured results. Malformed input yields "[]".
+//
+// The returned string is allocated with C.CString and must be released with
+// FreeCString.
+//
+//export VerifyBatchWithOptions
+func VerifyBatchWithOptions(cJsonEmails *C.char, cJsonOptions *C.char) *C.char {
+	if cJsonEmails == nil {
+		return C.CString("[]")
+	}
+	var optionsPayload string
+	if cJsonOptions != nil {
+		optionsPayload = C.GoString(cJsonOptions)
+	}
+	return C.CString(verifyBatchJSONWithOptions(context.Background(), C.GoString(cJsonEmails), optionsPayload))
 }
 
 // FreeCString releases a string returned by VerifyBatch.

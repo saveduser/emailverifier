@@ -160,14 +160,23 @@ func classifyOutcome(err error) (domainOutcome, error) {
 	case dnsTimeout:
 		return domainOutcome{
 			status:  StatusTimeout,
-			errText: "dns lookup timed out",
+			errText: errorDetail("dns lookup timed out", err),
 		}, err
 	default:
 		return domainOutcome{
 			status:  StatusDNSFailure,
-			errText: "dns lookup failed",
+			errText: errorDetail("dns lookup failed", err),
 		}, err
 	}
+}
+
+// errorDetail appends the underlying error so batch results carry an actionable
+// message instead of only a coarse status.
+func errorDetail(prefix string, err error) string {
+	if err == nil {
+		return prefix
+	}
+	return prefix + ": " + err.Error()
 }
 
 func applyOutcome(res *Result, outcome domainOutcome) {

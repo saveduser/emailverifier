@@ -15,11 +15,14 @@ The Go core handles the heavy lifting (syntax validation and DNS mail-routing ch
 | Language | Package | Source | Registry |
 | --- | --- | --- | --- |
 | Node.js | `@anclp/email-verifier` | [`nodejs/`](./nodejs) | [npm](https://www.npmjs.com/package/@anclp/email-verifier) |
-| Python | *(planned)* | [`python/`](./python) | — |
+| Python | `anclp-email-verifier` | [`python/`](./python) | — |
+| PHP | `anclp/email-verifier` | [`php/`](./php) | — |
 
 Each package has its own README with install/usage details:
 
 - Node.js: [`nodejs/README.md`](./nodejs/README.md)
+- Python: [`python/README.md`](./python/README.md)
+- PHP: [`php/README.md`](./php/README.md)
 
 ## Go API
 
@@ -183,7 +186,9 @@ JSON array `[]` rather than crashing.
   - `recordchecker/` — context-aware verification, options, syntax, resolver
   - `spamfilter/`, `httpclient/` — verification helpers
 - `nodejs/` — Node.js package (`@anclp/email-verifier`)
-- `python/` — Python package (WIP)
+- `python/` — Python package (`anclp-email-verifier`)
+- `php/` — PHP package (`anclp/email-verifier`, PHP 8.1+ FFI)
+- `contract_tests/` — shared offline contract test vectors across languages
 - `.github/workflows/` — release/build/publish workflows
 
 ## Testing

@@ -37,6 +37,22 @@ int main(void) {
         return 5;
     }
     FreeCString(nil_batch);
+
+    /* VerifyBatchWithOptions handles valid options, NULL options, and malformed options. */
+    char *with_opts = VerifyBatchWithOptions("[\"bad\"]", "{\"workers\":2,\"maxRetries\":0}");
+    if (with_opts == NULL || strstr(with_opts, "invalid_syntax") == NULL) {
+        fprintf(stderr, "VerifyBatchWithOptions returned %s\n", with_opts ? with_opts : "(null)");
+        return 6;
+    }
+    FreeCString(with_opts);
+
+    char *bad_opts = VerifyBatchWithOptions("[\"bad\"]", "not json");
+    if (bad_opts == NULL || strcmp(bad_opts, "[]") != 0) {
+        fprintf(stderr, "VerifyBatchWithOptions malformed options returned %s\n", bad_opts ? bad_opts : "(null)");
+        return 7;
+    }
+    FreeCString(bad_opts);
+
     FreeCString(NULL);
     FreeResult(NULL);
 

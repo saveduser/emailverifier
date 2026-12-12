@@ -36,7 +36,20 @@ For high-volume processing, use the `verifyEmailsBatch` method. This uses Go's n
 ### Usage
 
 ```javascript
-const { verifyEmailsBatch, verifyEmailsBatchDetailed } = require('@anclp/email-verifier');
+const {
+  verifyEmail,
+  verifyEmailCode,
+  verifyEmailsBatch,
+  verifyEmailsBatchDetailed,
+  verifyEmailsBatchDetailedAsync,
+  verifyEmailsBatchSummary,
+} = require('@anclp/email-verifier');
+
+// Boolean single check (inconclusive errors return false)
+const isValid = verifyEmail("test@example.com");
+
+// Raw single status code: 1 = valid, 0 = definitive failure, -1 = inconclusive
+const code = verifyEmailCode("test@example.com");
 
 const emails = [
   "valid@gmail.com",
@@ -47,9 +60,15 @@ const emails = [
 // Boolean results, in input order: [true, false, false]
 const results = verifyEmailsBatch(emails);
 
-// Structured results include status and per-check details
-const detailed = verifyEmailsBatchDetailed(emails);
-// [{ email, isSyntaxValid, domainExists, hasMXRecords, isValid, status, ... }, ...]
+// Structured results with optional tuning (workers, timeoutMs, maxRetries, retryDelayMs, batchTimeoutMs)
+const detailed = verifyEmailsBatchDetailed(emails, {
+  workers: 20,
+  timeoutMs: 3000,
+  maxRetries: 3,
+});
+
+// Non-blocking async batch verification (runs off the Node.js event loop)
+const asyncDetailed = await verifyEmailsBatchDetailedAsync(emails);
 ```
 
 > Scope: verification checks domain-level DNS mail routing (MX, with an A/AAAA

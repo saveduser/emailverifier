@@ -7,6 +7,7 @@ import "C"
 import (
 	"encoding/json"
 	"net"
+	"unsafe"
 
 	"github.com/saveduser/emailverifier/go/recordchecker"
 )
@@ -43,6 +44,11 @@ func VerifyBatch(cJsonEmails *C.char) *C.char {
 
 	output, _ := json.Marshal(results)
 	return C.CString(string(output))
+}
+
+//export FreeResult
+func FreeResult(ptr unsafe.Pointer) {
+	C.free(ptr)
 }
 
 // Required for c-shared build mode

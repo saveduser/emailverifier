@@ -11,7 +11,7 @@ func TestEmailSpamFilter(t *testing.T) {
 	goodEmail := "jayadityagaikwad@gmail.com"
 	badEmail := "jayadityagaikwad@hacker.com"
 
-	sf := spamfilter.NewSpamFilter(nil, false, "hacker.com")
+	sf := spamfilter.NewSpamFilter(false, "hacker.com")
 	result, err := recordchecker.VerifyWithSpamFilter(goodEmail, sf)
 
 	if err != nil {

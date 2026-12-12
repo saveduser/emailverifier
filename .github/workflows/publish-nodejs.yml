@@ -36,3 +36,5 @@ jobs:
 
       - name: Stage publish
         run: npm stage publish
+        env:
+          NODE_AUTH_TOKEN: "" # Use OIDC trusted publishing (no token auth)

@@ -8,17 +8,19 @@ import (
 )
 
 type SpamFilter struct {
-	httpClient  *httpclient.HttpClient
-	localOnly   bool
-	spamDomains []string
+	httpClient           *httpclient.HttpClient
+	checkOnlineSpamLists bool
+	spamDomains          map[string]struct{}
 }
 
-func NewSpamFilter(hc *httpclient.HttpClient, localOnly bool, spamDomains ...string) *SpamFilter {
-	if hc == nil {
-		hc = httpclient.NewHttpClient(5 * time.Second)
-	}
+// NewSpamFilter creates a new SpamFilter instance.
+// checks against external source if not local only
+// currenltly using https://github.com/fabriziosalmi/blacklists/releases/download/latest/blacklist.txt
+func NewSpamFilter(checkOnlineSpamLists bool, localSpamDomains ...string) *SpamFilter {
+	hc := httpclient.NewHttpClient(5 * time.Second)
+
 	//check against external source if not local only
-	if !localOnly {
+	if checkOnlineSpamLists {
 		// Example: Fetch from an external source (this is a placeholder)
 		// In a real implementation, you would fetch the list of spammy domains from a reliable source.
 		resp, err := hc.Get("https://github.com/fabriziosalmi/blacklists/releases/download/latest/blacklist.txt")
@@ -27,23 +29,22 @@ func NewSpamFilter(hc *httpclient.HttpClient, localOnly bool, spamDomains ...str
 			var externalSpamDomains []string
 
 			externalSpamDomains = strings.Split(resp, "\n")
-			spamDomains = append(spamDomains, externalSpamDomains...)
+			localSpamDomains = append(localSpamDomains, externalSpamDomains...)
 
 		}
 	}
+	spamDomainSet := make(map[string]struct{})
+	for _, domain := range localSpamDomains {
+		spamDomainSet[domain] = struct{}{}
+	}
 	return &SpamFilter{
-		httpClient:  hc,
-		localOnly:   localOnly,
-		spamDomains: spamDomains,
+		httpClient:           hc,
+		checkOnlineSpamLists: checkOnlineSpamLists,
+		spamDomains:          spamDomainSet,
 	}
 }
 
 func (sf *SpamFilter) IsSpammyDomain(domain string) bool {
-	for _, spamDomain := range sf.spamDomains {
-		if spamDomain == domain {
-			return true
-		}
-	}
-
-	return false
+	_, exists := sf.spamDomains[domain]
+	return exists
 }

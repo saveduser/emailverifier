@@ -23,7 +23,12 @@ function assertSameValue(mixed $expected, mixed $actual, string $message = ''): 
     }
 }
 
-$vectorsPath = dirname(__DIR__, 2) . '/contract_tests/vectors.json';
+$localVectorsPath = __DIR__ . '/vectors.json';
+$monorepoVectorsPath = dirname(__DIR__, 2) . '/contract_tests/vectors.json';
+$vectorsPath = is_file($localVectorsPath) ? $localVectorsPath : $monorepoVectorsPath;
+if (!is_file($vectorsPath)) {
+    throw new RuntimeException("Contract vectors not found at {$localVectorsPath} or {$monorepoVectorsPath}");
+}
 $vectors = json_decode((string) file_get_contents($vectorsPath), true, 512, JSON_THROW_ON_ERROR);
 
 $verifier = new EmailVerifier();

@@ -1,35 +1,52 @@
-[![Build cross platform binaries and sync to repos](https://github.com/saveduser/go_email_verifier/actions/workflows/release.yml/badge.svg)](https://github.com/saveduser/go_email_verifier/actions/workflows/release.yml)
+# Go Email Verifier
 
-# Go Email Verifier (Core)
+[![Release](https://github.com/saveduser/emailverifier/actions/workflows/release.yml/badge.svg)](https://github.com/saveduser/emailverifier/actions/workflows/release.yml)
 
-A high-performance email verification engine written in Go. This repo serves as the core logic for multiple language wrappers (Node.js, Python, etc.).
+High-performance email verification engine written in Go, with language-specific packages built on top of a shared native library.
 
-## Why Go?
-Go's networking stack and concurrency allow us to perform DNS (MX record) lookups and SMTP handshakes much faster than interpreted languages.
+The Go core handles the heavy lifting (syntax validation and MX/DNS checks) and is compiled into cross-platform shared libraries (`.so`, `.dll`, `.dylib`) that language wrappers load via FFI.
 
-## Features
-- **MX Record Lookup**: Checks if the domain actually has mail servers.
-- **Syntax Validation**: RFC-compliant email parsing.
-- **Cross-Platform**: Compiled into shared libraries (.so, .dll, .dylib).
-- **Zero-Dependency**: Built primarily using the Go standard library.
+## Packages
 
-## Project Structure
-- `/emailverifier`: Core Go logic.
-- `main.go`: The C-Bridge for cross-language support.
-- `.github/workflows`: Automated build and sync pipeline.
+| Language | Package | Source | Registry |
+| --- | --- | --- | --- |
+| Node.js | `@anclp/email-verifier` | [`nodejs/`](./nodejs) | [npm](https://www.npmjs.com/package/@anclp/email-verifier) |
+| Python | *(planned)* | [`python/`](./python) | — |
 
-## 📦 Official Wrappers
-Use these libraries to integrate the engine into your project:
-- **Node.js**: [saveduser/email-verifier](https://github.com)
-- **Python**: *(Coming Soon)*
-- **PHP**: *(Coming Soon)*
+Each package has its own README with install/usage details:
 
-## 🛠 Local Development
-To compile the shared libraries manually, you need Go 1.21+ installed:
+- Node.js: [`nodejs/README.md`](./nodejs/README.md)
+
+## Repository structure
+
+- `main.go` — C bridge exported for FFI consumers
+- `recordchecker/`, `spamfilter/`, `httpclient/` — Go verification logic
+- `nodejs/` — Node.js package (`@anclp/email-verifier`)
+- `python/` — Python package (WIP)
+- `.github/workflows/` — release/build/publish workflows
+
+## How releases work
+
+Publishing is driven from this repo:
+
+1. A GitHub Release is published on the main repo.
+2. [`release.yml`](./.github/workflows/release.yml) builds the shared libraries for Linux, Windows, and macOS.
+3. Per-language publish workflows consume those build artifacts and publish the package:
+   - Node.js: [`publish-nodejs.yml`](./.github/workflows/publish-nodejs.yml) runs `npm stage publish` from `nodejs/` (staged publish requires a maintainer 2FA approval on npm before it goes live).
+
+## Local development
+
+Requirements: Go 1.21+ (with CGO enabled for shared-library builds).
 
 ```bash
-# For Linux (.so)
-go build -o libverifier.so -buildmode=c-shared main.go
+# Linux
+go build -o libverifier.so -buildmode=c-shared .
 
-# For Windows (.dll)
-go build -o libverifier.dll -buildmode=c-shared main.go
+# Windows
+go build -o libverifier.dll -buildmode=c-shared .
+
+# macOS
+go build -o libverifier.dylib -buildmode=c-shared .
+```
+
+For Node.js package development, see [`nodejs/README.md`](./nodejs/README.md).

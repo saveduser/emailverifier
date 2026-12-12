@@ -1,15 +1,15 @@
-name: Build cross platform binaries and sync to repos
+name: Release
 
 on:
-  push:
-    tags:
-      - 'v*' # Triggers on any tag starting with 'v' (e.g., v1.0.1)
-  # pull_request:
-  #   branches: [ release ]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build for ${{ matrix.os }}
+    name: Build shared library (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -20,59 +20,37 @@ jobs:
             ext: dll
           - os: macos-latest
             ext: dylib
+
     steps:
-      - name: Checkout Code
+      - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24.6' 
-      - name: Install C Compiler (Linux Only)
+          go-version: '1.24.6'
+
+      - name: Install C compiler (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y build-essential
-      - name: Build Shared Library
+
+      - name: Build shared library
         run: go build -o libverifier.${{ matrix.ext }} -buildmode=c-shared .
         env:
           CGO_ENABLED: 1
-      - name: Upload Artifacts
+
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: libverifier-${{ matrix.os }}
+          name: libverifier-${{ matrix.ext }}
           path: |
             libverifier.${{ matrix.ext }}
             libverifier.h
 
-  sync: # This must be at the same indentation as 'build'
+  publish-nodejs:
+    name: Publish Node.js package
     needs: build
-    if: startsWith(github.ref, 'refs/tags/') 
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download all binaries
-        uses: actions/download-artifact@v4
-        with:
-          path: ./bins
-          merge-multiple: true
-      - name: Push to Node Repo
-        env:
-          NODE_REPO_PAT: ${{ secrets.NODE_EMAIL_VERIFIER_REPO_PAT }}
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
-          # Replace with your actual new repo name
-          git clone https://x-access-token:${NODE_REPO_PAT}@github.com/saveduser/email-verifier node_dest
-          
-          cp bins/libverifier-ubuntu-latest/libverifier.so node_dest/
-          cp bins/libverifier-windows-latest/libverifier.dll node_dest/
-          cp bins/libverifier-macos-latest/libverifier.dylib node_dest/
-          
-          cd node_dest
-          git add .
-          # 3. Commit only if there are changes
-          if [ -n "$(git status --porcelain)" ]; then
-            git commit -m "chore: sync binaries from core ${{ github.ref_name }}"
-            # 4. EXPLICITLY use the token in the push URL
-            git push https://x-access-token:${NODE_REPO_PAT}@github.com/saveduser/email-verifier
-          else
-            echo "No changes detected, skipping push."
-          fi
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/publish-nodejs.yml

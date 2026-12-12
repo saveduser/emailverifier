@@ -1,0 +1,38 @@
+name: Publish Node.js package
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Stage publish to npm
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nodejs
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download built binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: nodejs
+          merge-multiple: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org/'
+
+      - name: Ensure npm supports staged publishing
+        run: npm install -g npm@^11.15.0
+
+      - name: Stage publish
+        run: npm stage publish

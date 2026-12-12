@@ -1,0 +1,81 @@
+name: Publish PHP package
+
+on:
+  workflow_call:
+    secrets:
+      PHP_SPLIT_TOKEN:
+        description: Personal access token or deploy token with write access to the PHP distribution repository
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Mirror PHP package to split repo
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download built binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: php
+          merge-multiple: true
+
+      - name: Normalize shared header
+        working-directory: php
+        run: |
+          if [ -f libverifier-linux-x64.h ]; then
+            cp libverifier-linux-x64.h libverifier.h
+          fi
+          rm -f libverifier-*.h
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ffi, json, zip
+          ini-values: ffi.enable=true
+
+      - name: Run PHP contract tests
+        working-directory: php
+        run: php tests/ContractTest.php
+
+      - name: Verify split repo token is configured
+        env:
+          PHP_SPLIT_TOKEN: ${{ secrets.PHP_SPLIT_TOKEN }}
+        run: |
+          if [ -z "$PHP_SPLIT_TOKEN" ]; then
+            echo "::error::PHP_SPLIT_TOKEN secret is not set. Create a fine-grained PAT with Contents read/write access to saveduser/emailverifier-php and add it as PHP_SPLIT_TOKEN in repository secrets."
+            exit 1
+          fi
+
+      - name: Stage and push to PHP distribution repo
+        env:
+          PHP_SPLIT_TOKEN: ${{ secrets.PHP_SPLIT_TOKEN }}
+          PHP_SPLIT_REPO: ${{ vars.PHP_SPLIT_REPO || 'saveduser/emailverifier-php' }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          stage_dir=$(mktemp -d)
+          cp -a php/src php/tests php/composer.json php/README.md php/.gitignore "$stage_dir/"
+          cp -a php/libverifier*.so php/libverifier*.dll php/libverifier*.dylib php/libverifier.h "$stage_dir/"
+          cp contract_tests/vectors.json "$stage_dir/tests/vectors.json"
+
+          cd "$stage_dir"
+          git init -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Release ${RELEASE_TAG}"
+
+          remote_url="https://x-access-token:${PHP_SPLIT_TOKEN}@github.com/${PHP_SPLIT_REPO}.git"
+          git remote add origin "$remote_url"
+          git push --force origin main
+
+          if [ -n "$RELEASE_TAG" ]; then
+            git tag -f "$RELEASE_TAG"
+            git push --force origin "refs/tags/${RELEASE_TAG}"
+          fi

@@ -103,6 +103,9 @@ extern void  FreeResult(void* ptr);                                 /* deprecate
   `linux-arm64`, `windows-x64`, `darwin-x64`, `darwin-arm64`).
 - `.github/workflows/publish-nodejs.yml` runs `node --test contract.test.js`
   against the downloaded native artifacts before staging the npm publish.
+- `.github/workflows/publish-php.yml` runs `php tests/ContractTest.php` against
+  the downloaded native artifacts and mirrors `php/` plus the 5 platform
+  binaries and release tag to `saveduser/emailverifier-php` for Packagist.
 
 ## Behavior changes
 

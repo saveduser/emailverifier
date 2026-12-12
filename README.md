@@ -16,7 +16,7 @@ The Go core handles the heavy lifting (syntax validation and DNS mail-routing ch
 | --- | --- | --- | --- |
 | Node.js | `@anclp/email-verifier` | [`nodejs/`](./nodejs) | [npm](https://www.npmjs.com/package/@anclp/email-verifier) |
 | Python | `anclp-email-verifier` | [`python/`](./python) | — |
-| PHP | `anclp/email-verifier` | [`php/`](./php) | — |
+| PHP | `anclp/email-verifier` | [`php/`](./php) / [`emailverifier-php`](https://github.com/saveduser/emailverifier-php) | Packagist *(via split repo)* |
 
 Each package has its own README with install/usage details:
 
@@ -226,3 +226,4 @@ Publishing is driven from this repo:
 2. [`release.yml`](./.github/workflows/release.yml) builds the shared libraries for Linux, Windows, and macOS.
 3. Per-language publish workflows consume those build artifacts and publish the package:
    - Node.js: [`publish-nodejs.yml`](./.github/workflows/publish-nodejs.yml) runs `npm stage publish` from `nodejs/` (staged publish requires a maintainer 2FA approval on npm before it goes live).
+   - PHP: [`publish-php.yml`](./.github/workflows/publish-php.yml) runs PHP contract tests and mirrors `php/` plus the 5 built native libraries and release tag to `saveduser/emailverifier-php` (using the `PHP_SPLIT_TOKEN` repository secret) for Packagist.

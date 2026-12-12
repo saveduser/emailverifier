@@ -14,13 +14,13 @@ High-performance domain-level email verification for PHP 8.1+, powered by the Go
 
 ## Installation
 
-If using Composer from a local path or repository:
+Install via Composer (distributed from the read-only mirror repository `https://github.com/saveduser/emailverifier-php` with prebuilt multi-arch native binaries included):
 
 ```bash
 composer require anclp/email-verifier
 ```
 
-Or require the source files directly without Composer:
+Or require the source files directly from the monorepo without Composer:
 
 ```php
 require_once __DIR__ . '/php/src/EmailVerifier.php';

@@ -90,3 +90,11 @@ jobs:
       contents: read
       id-token: write
     uses: ./.github/workflows/publish-nodejs.yml
+
+  publish-php:
+    name: Publish PHP package
+    needs: build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish-php.yml
+    secrets: inherit

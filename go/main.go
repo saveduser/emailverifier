@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"net"
 
-	"github.com/saveduser/emailverifier/recordchecker"
+	"github.com/saveduser/emailverifier/go/recordchecker"
 )
 
 //export Verify

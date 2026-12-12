@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/saveduser/emailverifier/go/spamfilter"
 )
 
 // Result holds the details of the verification
@@ -59,4 +61,23 @@ func VerifyBatch(emails []string) []bool {
 
 	wg.Wait()
 	return results
+}
+
+func VerifyWithSpamFilter(email string, sf *spamfilter.SpamFilter) (*Result, error) {
+	isDisposable := false
+
+	parts := strings.Split(email, "@")
+	if len(parts) == 2 {
+		domain := parts[1]
+		if sf.IsSpammyDomain(domain) {
+			isDisposable = true
+		}
+	}
+	res, err := Verify(email)
+	if err != nil {
+		res.IsDisposable = isDisposable
+		return res, err
+	}
+
+	return res, nil
 }

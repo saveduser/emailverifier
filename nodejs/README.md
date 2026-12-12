@@ -36,7 +36,7 @@ For high-volume processing, use the `verifyEmailsBatch` method. This uses Go's n
 ### Usage
 
 ```javascript
-const { verifyEmailsBatch } = require('@anclp/emailverifier');
+const { verifyEmailsBatch } = require('@anclp/email-verifier');
 
 const emails = [
   "valid@gmail.com",

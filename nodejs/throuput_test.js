@@ -2,7 +2,7 @@
 const { performance } = require("perf_hooks");
 const { verifyEmailsBatch } = require(".")
 
-const count = 10000;
+const count = 100000;
 const emails = Array.from({ length: count }, (_, i) => `test${i}@gmail.com`);
 
 console.log(`--- Starting Batch Benchmark: ${count} emails ---`);

@@ -31,12 +31,12 @@ if (isValid) {
 
 ## Batch Verification ⚡
 
-For high-volume processing, use the `verifyEmailsBatch` method. This uses Go's native goroutines to verify thousands of emails in parallel, bypassing the overhead of the Node.js event loop.
+For high-volume processing, use the `verifyEmailsBatch` method. This uses Go's native goroutines to verify thousands of emails in parallel, bypassing the overhead of the Node.js event loop. Domains are deduplicated, so addresses sharing a domain require only one DNS lookup.
 
 ### Usage
 
 ```javascript
-const { verifyEmailsBatch } = require('@anclp/email-verifier');
+const { verifyEmailsBatch, verifyEmailsBatchDetailed } = require('@anclp/email-verifier');
 
 const emails = [
   "valid@gmail.com",
@@ -44,12 +44,16 @@ const emails = [
   "fake@nonexistent-domain.org"
 ];
 
+// Boolean results, in input order: [true, false, false]
 const results = verifyEmailsBatch(emails);
 
-// results is an array of booleans: [true, false, false]
-results.forEach((isValid, index) => {
-  console.log(`${emails[index]}: ${isValid ? '✅ Valid' : '❌ Invalid'}`);
-});
+// Structured results include status and per-check details
+const detailed = verifyEmailsBatchDetailed(emails);
+// [{ email, isSyntaxValid, domainExists, hasMXRecords, isValid, status, ... }, ...]
+```
+
+> Scope: verification checks domain-level DNS mail routing (MX, with an A/AAAA
+> fallback). It does not prove that an individual mailbox exists.
 
 
 Performance Metrics

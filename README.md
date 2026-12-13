@@ -21,6 +21,8 @@ The Go core handles the heavy lifting (syntax validation, IDNA normalization, do
 | Node.js | `@anclp/email-verifier` | [`nodejs/`](./nodejs) | [npm](https://www.npmjs.com/package/@anclp/email-verifier) |
 | Python | `email-domain-verifier` | [`python/`](./python) | [PyPI](https://pypi.org/project/email-domain-verifier/) |
 | PHP | `anclp/email-verifier` | [`php/`](./php) / [`emailverifier-php`](https://github.com/saveduser/emailverifier-php) | Packagist *(via split repo)* |
+| Ruby | `email_domain_verifier` | [`ruby/`](./ruby) | — |
+| C# / .NET | `EmailDomainVerifier` | [`dotnet/`](./dotnet) | — |
 
 ## Quick Start
 
@@ -51,22 +53,42 @@ $verifier = new \Anclp\EmailVerifier\EmailVerifier();
 $results = $verifier->verifyEmailsBatchDetailed(['user@gmail.com', 'bad'], ['checkDisposable' => true]);
 ```
 
+**Ruby (3.0+ stdlib `Fiddle`)**
+```ruby
+require "email_domain_verifier"
+results = EmailDomainVerifier.verify_emails_batch_detailed(["user@gmail.com", "bad"], { check_disposable: true })
+```
+
+**C# / .NET (8.0+ P/Invoke)**
+```csharp
+using EmailDomainVerifier;
+var results = await EmailVerifier.VerifyEmailsBatchDetailedAsync(
+    new[] { "user@gmail.com", "bad" },
+    new VerificationOptions { CheckDisposable = true });
+```
+
 Each package has its own README with full install/usage details:
 
 - Node.js: [`nodejs/README.md`](./nodejs/README.md)
 - Python: [`python/README.md`](./python/README.md)
 - PHP: [`php/README.md`](./php/README.md)
+- Ruby: [`ruby/README.md`](./ruby/README.md)
+- C# / .NET: [`dotnet/README.md`](./dotnet/README.md)
 
 ## Benchmark (10,000 emails / 100 unique domains)
 
-Measured on the Cisco Umbrella top-1m dataset (50 real + 50 `.invalid` domains, 10,000 addresses) using batch deduplication and structured results:
+Measured back-to-back on the same host network against the Cisco Umbrella top-1m dataset (50 real + 50 `.invalid` domains, 10,000 addresses, `2,100` valid / `7,900` `domain_not_found`, using `--network host` for Ruby/.NET containers):
 
 | Language | Verification Time | Throughput |
 | --- | --- | --- |
-| Go (`VerifyBatchContext`) | ~434 ms | ~23,049 emails/sec |
-| Python (`verify_email_batch_detailed`) | ~469 ms | ~21,335 emails/sec |
-| Node.js (`verifyEmailsBatchDetailed`) | ~553 ms | ~18,089 emails/sec |
-| PHP (`verifyEmailsBatchDetailed`) | ~1,028 ms | ~9,731 emails/sec |
+| PHP (`verifyEmailsBatchDetailed`) | ~633 ms | ~15,795 emails/sec |
+| C# / .NET (`VerifyEmailsBatchDetailed`) | ~697 ms | ~14,338 emails/sec |
+| Go (`VerifyBatchContext`) | ~709 ms | ~14,095 emails/sec |
+| Python (`verify_email_batch_detailed`) | ~771 ms | ~12,967 emails/sec |
+| Node.js (`verifyEmailsBatchDetailed`) | ~926 ms | ~10,801 emails/sec |
+| Ruby (`verify_emails_batch_detailed`) | ~1,040 ms | ~9,612 emails/sec |
+
+> Note: Timings include live DNS resolution for 100 unique domains, so normal DNS latency variance shifts individual runs by a few hundred milliseconds.
 
 ## Go API
 
@@ -232,6 +254,8 @@ JSON array `[]` rather than crashing.
 - `nodejs/` — Node.js package (`@anclp/email-verifier`)
 - `python/` — Python package (`email-domain-verifier`)
 - `php/` — PHP package (`anclp/email-verifier`, PHP 8.1+ FFI)
+- `ruby/` — Ruby gem (`email_domain_verifier`, Ruby 3.0+ Fiddle)
+- `dotnet/` — .NET 8 package (`EmailDomainVerifier`, P/Invoke)
 - `contract_tests/` — shared offline contract test vectors across languages
 - `.github/workflows/` — release/build/publish workflows
 

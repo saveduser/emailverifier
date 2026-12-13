@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PackageId>EmailDomainVerifier</PackageId>
+    <Version>1.4.0</Version>
+    <Authors>saveduser</Authors>
+    <Description>High-performance domain-level email verification powered by a Go shared native library via P/Invoke.</Description>
+    <PackageLicenseExpression>ISC</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/saveduser/emailverifier</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/saveduser/emailverifier</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>email;verifier;mx;dns;validation;disposable</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+
+    <!-- Multi-arch binaries for NuGet runtimes/<rid>/native packaging -->
+    <None Include="libverifier-linux-x64.so" Condition="Exists('libverifier-linux-x64.so')" Pack="true" PackagePath="runtimes/linux-x64/native/libverifier.so" CopyToOutputDirectory="PreserveNewest" Link="runtimes/linux-x64/native/libverifier.so" />
+    <None Include="libverifier-linux-arm64.so" Condition="Exists('libverifier-linux-arm64.so')" Pack="true" PackagePath="runtimes/linux-arm64/native/libverifier.so" CopyToOutputDirectory="PreserveNewest" Link="runtimes/linux-arm64/native/libverifier.so" />
+    <None Include="libverifier-windows-x64.dll" Condition="Exists('libverifier-windows-x64.dll')" Pack="true" PackagePath="runtimes/win-x64/native/libverifier.dll" CopyToOutputDirectory="PreserveNewest" Link="runtimes/win-x64/native/libverifier.dll" />
+    <None Include="libverifier-darwin-x64.dylib" Condition="Exists('libverifier-darwin-x64.dylib')" Pack="true" PackagePath="runtimes/osx-x64/native/libverifier.dylib" CopyToOutputDirectory="PreserveNewest" Link="runtimes/osx-x64/native/libverifier.dylib" />
+    <None Include="libverifier-darwin-arm64.dylib" Condition="Exists('libverifier-darwin-arm64.dylib')" Pack="true" PackagePath="runtimes/osx-arm64/native/libverifier.dylib" CopyToOutputDirectory="PreserveNewest" Link="runtimes/osx-arm64/native/libverifier.dylib" />
+
+    <!-- Local development native library fallbacks -->
+    <None Include="libverifier.so" Condition="Exists('libverifier.so')" CopyToOutputDirectory="PreserveNewest" Pack="false" />
+    <None Include="libverifier.dll" Condition="Exists('libverifier.dll')" CopyToOutputDirectory="PreserveNewest" Pack="false" />
+    <None Include="libverifier.dylib" Condition="Exists('libverifier.dylib')" CopyToOutputDirectory="PreserveNewest" Pack="false" />
+  </ItemGroup>
+
+</Project>

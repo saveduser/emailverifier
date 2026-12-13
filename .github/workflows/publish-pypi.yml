@@ -11,11 +11,10 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   publish:
-    name: Build and publish to PyPI
+    name: Build and test Python package
     runs-on: ubuntu-latest
 
     steps:
@@ -89,7 +88,8 @@ jobs:
           /tmp/wheel-test/bin/pip install python/dist/*.whl
           /tmp/wheel-test/bin/python -c "import verifier; res = verifier.verify_email_batch_detailed(['bad']); assert len(res) == 1 and res[0]['status'] == 'invalid_syntax', res"
 
-      - name: Publish package to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Upload Python distributions
+        uses: actions/upload-artifact@v4
         with:
-          packages-dir: python/dist
+          name: python-dist
+          path: python/dist/*

@@ -1,0 +1,125 @@
+name: CI Tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go unit & CGO smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.6'
+
+      - name: Run Go unit tests & vet
+        working-directory: go
+        run: |
+          go test -race ./...
+          go test -tags cgo_smoke ./tests
+          go vet ./...
+
+      - name: Build Linux x64 shared library
+        working-directory: go
+        run: CGO_ENABLED=1 go build -o ../libverifier-linux-x64.so -buildmode=c-shared .
+
+      - name: Upload shared library
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-libverifier-linux-x64
+          path: |
+            libverifier-linux-x64.so
+            libverifier-linux-x64.h
+
+  bindings:
+    name: Contract tests (${{ matrix.name }})
+    needs: go
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: Node.js
+            target_dir: nodejs
+          - name: Python
+            target_dir: python/verifier
+          - name: PHP
+            target_dir: php
+          - name: Ruby
+            target_dir: ruby
+          - name: .NET
+            target_dir: dotnet/EmailDomainVerifier
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Linux x64 shared library
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-libverifier-linux-x64
+          path: ${{ matrix.target_dir }}
+
+      - name: Normalize header filename
+        working-directory: ${{ matrix.target_dir }}
+        run: mv libverifier-linux-x64.h libverifier.h
+
+      - name: Run Node.js contract tests
+        if: matrix.name == 'Node.js'
+        working-directory: nodejs
+        run: |
+          npm ci
+          node --test contract.test.js
+
+      - name: Set up Python
+        if: matrix.name == 'Python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Python contract tests
+        if: matrix.name == 'Python'
+        run: python -m unittest python/_tests/test_contract.py -v
+
+      - name: Set up PHP
+        if: matrix.name == 'PHP'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ffi, json
+          ini-values: ffi.enable=true
+
+      - name: Run PHP contract tests
+        if: matrix.name == 'PHP'
+        working-directory: php
+        run: php tests/ContractTest.php
+
+      - name: Set up Ruby
+        if: matrix.name == 'Ruby'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Run Ruby contract tests
+        if: matrix.name == 'Ruby'
+        working-directory: ruby
+        run: ruby -Ilib test/contract_test.rb
+
+      - name: Set up .NET
+        if: matrix.name == '.NET'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run .NET contract tests
+        if: matrix.name == '.NET'
+        run: dotnet test dotnet/EmailDomainVerifier.Tests

@@ -25,11 +25,11 @@ internal static class NativeMethods
             return defaultHandle;
         }
 
-        var (osName, ext) = OperatingSystem.IsWindows()
-            ? ("windows", "dll")
+        var (osName, ridOs, ext) = OperatingSystem.IsWindows()
+            ? ("windows", "win", "dll")
             : OperatingSystem.IsMacOS()
-                ? ("darwin", "dylib")
-                : ("linux", "so");
+                ? ("darwin", "osx", "dylib")
+                : ("linux", "linux", "so");
 
         var archName = RuntimeInformation.ProcessArchitecture switch
         {
@@ -38,19 +38,27 @@ internal static class NativeMethods
             _ => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(),
         };
 
-        var baseDir = AppContext.BaseDirectory;
-        var candidates = new[]
-        {
-            Path.Combine(baseDir, $"libverifier-{osName}-{archName}.{ext}"),
-            Path.Combine(baseDir, "bin", $"libverifier-{osName}-{archName}.{ext}"),
-            Path.Combine(baseDir, $"libverifier.{ext}"),
-        };
+        var rid = $"{ridOs}-{archName}";
+        var searchDirs = new[] { AppContext.BaseDirectory, Path.GetDirectoryName(assembly.Location) }
+            .Where(d => !string.IsNullOrEmpty(d))
+            .Distinct(StringComparer.Ordinal);
 
-        foreach (var candidate in candidates)
+        foreach (var dir in searchDirs)
         {
-            if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out var handle))
+            var candidates = new[]
             {
-                return handle;
+                Path.Combine(dir!, $"libverifier-{osName}-{archName}.{ext}"),
+                Path.Combine(dir!, "bin", $"libverifier-{osName}-{archName}.{ext}"),
+                Path.Combine(dir!, "runtimes", rid, "native", $"libverifier.{ext}"),
+                Path.Combine(dir!, $"libverifier.{ext}"),
+            };
+
+            foreach (var candidate in candidates)
+            {
+                if (File.Exists(candidate) && NativeLibrary.TryLoad(candidate, out var handle))
+                {
+                    return handle;
+                }
             }
         }
 

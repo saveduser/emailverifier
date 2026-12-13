@@ -15,7 +15,7 @@ The Go core handles the heavy lifting (syntax validation and DNS mail-routing ch
 | Language | Package | Source | Registry |
 | --- | --- | --- | --- |
 | Node.js | `@anclp/email-verifier` | [`nodejs/`](./nodejs) | [npm](https://www.npmjs.com/package/@anclp/email-verifier) |
-| Python | `anclp-email-verifier` | [`python/`](./python) | — |
+| Python | `email-domain-verifier` | [`python/`](./python) | [PyPI](https://pypi.org/project/email-domain-verifier/) |
 | PHP | `anclp/email-verifier` | [`php/`](./php) / [`emailverifier-php`](https://github.com/saveduser/emailverifier-php) | Packagist *(via split repo)* |
 
 Each package has its own README with install/usage details:
@@ -186,7 +186,7 @@ JSON array `[]` rather than crashing.
   - `recordchecker/` — context-aware verification, options, syntax, resolver
   - `spamfilter/`, `httpclient/` — verification helpers
 - `nodejs/` — Node.js package (`@anclp/email-verifier`)
-- `python/` — Python package (`anclp-email-verifier`)
+- `python/` — Python package (`email-domain-verifier`)
 - `php/` — PHP package (`anclp/email-verifier`, PHP 8.1+ FFI)
 - `contract_tests/` — shared offline contract test vectors across languages
 - `.github/workflows/` — release/build/publish workflows
@@ -227,3 +227,4 @@ Publishing is driven from this repo:
 3. Per-language publish workflows consume those build artifacts and publish the package:
    - Node.js: [`publish-nodejs.yml`](./.github/workflows/publish-nodejs.yml) runs `npm stage publish` from `nodejs/` (staged publish requires a maintainer 2FA approval on npm before it goes live).
    - PHP: [`publish-php.yml`](./.github/workflows/publish-php.yml) runs PHP contract tests and mirrors `php/` plus the 5 built native libraries and release tag to `saveduser/emailverifier-php` (using the `PHP_SPLIT_TOKEN` repository secret) for Packagist.
+   - Python: [`publish-pypi.yml`](./.github/workflows/publish-pypi.yml) runs Python contract tests, builds and smoke-tests the wheel/sdist, and publishes `email-domain-verifier` to PyPI via OIDC Trusted Publishing. You can also run `release.yml` manually (`workflow_dispatch`) to publish individual language targets without re-running the others.

@@ -1,8 +1,14 @@
-# anclp-email-verifier
+# email-domain-verifier
 
 High-performance email verification for Python, powered by a Go-compiled native engine.
 
 > **Scope:** verifies domain-level DNS mail routing (syntax, domain existence, MX records, and SMTP implicit-MX A/AAAA fallback). It does not prove an individual mailbox exists.
+
+## Installation
+
+```bash
+pip install email-domain-verifier
+```
 
 ## Usage
 

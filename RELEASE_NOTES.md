@@ -75,7 +75,7 @@ extern void  FreeResult(void* ptr);                                 /* deprecate
     `FreeCString`/`FreeResult` memory cleanup.
   - Added offline contract tests (`php/tests/ContractTest.php`) and a 10k-email
     throughput test (`php/tests/ThroughputTest.php`).
-- **Python (`anclp-email-verifier`):**
+- **Python (`email-domain-verifier`):**
   - Added packaging metadata (`pyproject.toml`, `setup.cfg`, `MANIFEST.in`).
   - `verify_email_batch(emails, options=None)` still returns `list[bool]`;
     added `verify_email_batch_detailed(emails, options=None)`,
@@ -106,6 +106,10 @@ extern void  FreeResult(void* ptr);                                 /* deprecate
 - `.github/workflows/publish-php.yml` runs `php tests/ContractTest.php` against
   the downloaded native artifacts and mirrors `php/` plus the 5 platform
   binaries and release tag to `saveduser/emailverifier-php` for Packagist.
+- `.github/workflows/publish-pypi.yml` runs Python contract tests, builds and
+  smoke-tests the wheel/sdist, sets the version from the release tag, and
+  publishes `email-domain-verifier` to PyPI via OIDC Trusted Publishing
+  (`release.yml` also supports selective `workflow_dispatch` per language).
 
 ## Behavior changes
 
@@ -154,7 +158,7 @@ func VerifyWithSpamFilter(email string, sf *spamfilter.SpamFilter) (*Result, err
 - Throughput benchmarks across Go, Node.js (`verifyEmailsBatchDetailed`),
   Python (`verify_email_batch_detailed`), and PHP (`verifyEmailsBatchDetailed`)
   default to 10,000 emails over 100 unique domains (50 real + 50 `.invalid`),
-  achieving ~18k–23k emails/sec in Go, Python, and Node.js.
+  achieving ~23k emails/sec in Go, ~21k in Python, ~18k in Node.js, and ~9.7k in PHP.
 - Go micro-benchmarks cover 100 / 1k / 5k / 10k emails across same-domain,
   unique-domain, and mixed-valid/invalid workloads using a zero-latency mock
   resolver to measure engine overhead.

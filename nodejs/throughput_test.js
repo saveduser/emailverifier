@@ -12,7 +12,7 @@ const DATASET_URL =
 
 // Default: 10,000 emails across 100 unique domains (50 real + 50 .invalid).
 // Override with:
-//   node throuput_test.js 10000 100                  (argv: [emails] [domains])
+//   node throughput_test.js 10000 100                (argv: [emails] [domains])
 //   THROUGHPUT_EMAILS=10000 THROUGHPUT_DOMAINS=100   (env)
 function parsePositiveInt(raw, fallback) {
   const value = Number(raw);

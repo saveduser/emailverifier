@@ -29,6 +29,10 @@ final class EmailVerifier
         'retry_delay_ms' => 'retryDelayMs',
         'batchTimeoutMs' => 'batchTimeoutMs',
         'batch_timeout_ms' => 'batchTimeoutMs',
+        'checkDisposable' => 'checkDisposable',
+        'check_disposable' => 'checkDisposable',
+        'disposableDomains' => 'disposableDomains',
+        'disposable_domains' => 'disposableDomains',
     ];
 
     private FFI $ffi;
@@ -248,7 +252,7 @@ final class EmailVerifier
 
     /**
      * @param array<string, mixed>|null $options
-     * @return array<string, int>|null
+     * @return array<string, mixed>|null
      */
     private static function normalizeBatchOptions(?array $options): ?array
     {
@@ -261,16 +265,26 @@ final class EmailVerifier
             if (!is_string($key)) {
                 throw new InvalidArgumentException('Batch options must be an associative array with string keys.');
             }
-            if ($value === null) {
+            if ($value === null || !isset(self::OPTION_KEY_MAP[$key])) {
                 continue;
             }
-            if (!isset(self::OPTION_KEY_MAP[$key])) {
-                continue;
+            $mapped = self::OPTION_KEY_MAP[$key];
+            if ($mapped === 'checkDisposable') {
+                if (!is_bool($value)) {
+                    throw new InvalidArgumentException("Option '{$key}' must be a boolean.");
+                }
+                $normalized[$mapped] = $value;
+            } elseif ($mapped === 'disposableDomains') {
+                if (!is_array($value)) {
+                    throw new InvalidArgumentException("Option '{$key}' must be an array of strings.");
+                }
+                $normalized[$mapped] = array_values(array_map('strval', $value));
+            } else {
+                if (!is_int($value)) {
+                    throw new InvalidArgumentException("Option '{$key}' must be an integer.");
+                }
+                $normalized[$mapped] = $value;
             }
-            if (!is_int($value)) {
-                throw new InvalidArgumentException("Option '{$key}' must be an integer.");
-            }
-            $normalized[self::OPTION_KEY_MAP[$key]] = $value;
         }
 
         return $normalized === [] ? null : $normalized;

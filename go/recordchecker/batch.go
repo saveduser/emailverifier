@@ -119,8 +119,10 @@ dispatch:
 			}
 		}
 
+		isDisposable := isDisposableDomain(domain, opts)
 		for _, emailIndex := range domainIndexes[domain] {
 			applyOutcome(&results[emailIndex], outcome)
+			results[emailIndex].IsDisposable = isDisposable
 		}
 	}
 

@@ -18,6 +18,10 @@ export interface VerificationOptions {
   retryDelayMs?: number;
   /** Whole-batch timeout cap in milliseconds (default: 60000). */
   batchTimeoutMs?: number;
+  /** Flag known disposable/temporary email domains in Result.isDisposable (default: false). */
+  checkDisposable?: boolean;
+  /** Additional disposable domains to check alongside the built-in list. */
+  disposableDomains?: string[];
 }
 
 export interface VerificationResult {

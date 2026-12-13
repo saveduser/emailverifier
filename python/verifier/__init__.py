@@ -72,6 +72,10 @@ _OPTION_KEY_MAP = {
     "retry_delay_ms": "retryDelayMs",
     "batchTimeoutMs": "batchTimeoutMs",
     "batch_timeout_ms": "batchTimeoutMs",
+    "checkDisposable": "checkDisposable",
+    "check_disposable": "checkDisposable",
+    "disposableDomains": "disposableDomains",
+    "disposable_domains": "disposableDomains",
 }
 
 

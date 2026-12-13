@@ -1,3 +1,33 @@
+# v1.4.0 — Disposable-domain checks, PyPI release & open-source polish
+
+Adds opt-in disposable/temporary domain detection across Go and all FFI
+bindings, introduces the PyPI release pipeline (`email-domain-verifier`), adds a
+root ISC `LICENSE`, and polishes package ergonomics across Node.js, Python, and
+PHP.
+
+## Highlights
+
+- **Disposable-domain checks (`checkDisposable` / `disposableDomains`):**
+  - Added `CheckDisposable` and `SpamFilter` to Go `recordchecker.Options`, backed
+    by an offline built-in disposable-domain list in `go/spamfilter` (evaluated
+    once per unique domain in `VerifyBatchContext`).
+  - Exposed `checkDisposable` and `disposableDomains` in `VerifyBatchWithOptions`
+    and across Node.js, Python (`check_disposable` / `disposable_domains`), and
+    PHP (`checkDisposable` / `check_disposable`).
+- **Python (`email-domain-verifier` on PyPI):**
+  - Added `email_domain_verifier` package alias alongside `verifier`, so both
+    `import email_domain_verifier` and `import verifier` work out of the box.
+  - Added `.github/workflows/publish-pypi.yml` + `upload-pypi` in `release.yml`
+    using PyPI OIDC Trusted Publishing (`release.yml` also supports selective
+    `workflow_dispatch` per language target).
+- **Repository & Documentation Polish:**
+  - Added root `LICENSE` (ISC) and included it in `publish-php.yml`.
+  - Updated `README.md` with badges, 4-language quick-start snippets, and the
+    10,000-email / 100-domain benchmark table.
+  - Renamed `nodejs/throuput_test.js` to `nodejs/throughput_test.js`.
+
+---
+
 # v1.3.0 — Context-aware engine with structured results
 
 This release turns the verifier into a configurable, cancellation-safe engine

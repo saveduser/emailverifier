@@ -13,7 +13,7 @@ pip install email-domain-verifier
 ## Usage
 
 ```python
-from verifier import (
+from email_domain_verifier import (  # or `from verifier import ...`
     verify_email,
     verify_email_batch,
     verify_email_batch_detailed,
@@ -23,8 +23,13 @@ from verifier import (
 is_valid = verify_email("user@example.com")
 
 results = verify_email_batch_detailed(
-    ["user@example.com", "bad-email"],
-    options={"workers": 20, "timeout_ms": 3000, "max_retries": 3},
+    ["user@example.com", "user@mailinator.com", "bad-email"],
+    options={
+        "workers": 20,
+        "timeout_ms": 3000,
+        "max_retries": 3,
+        "check_disposable": True,
+    },
 )
 summary = verify_email_batch_summary(["user@example.com", "bad-email"])
 ```

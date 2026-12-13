@@ -3,6 +3,8 @@ package recordchecker
 import (
 	"math/rand/v2"
 	"time"
+
+	"github.com/saveduser/emailverifier/go/spamfilter"
 )
 
 // maxBackoff caps the exponential retry delay.
@@ -28,6 +30,10 @@ type Options struct {
 	BatchTimeout time.Duration
 	// Resolver performs DNS lookups. A nil value uses the system resolver.
 	Resolver Resolver
+	// CheckDisposable flags known disposable/temporary email domains in Result.IsDisposable.
+	CheckDisposable bool
+	// SpamFilter optionally supplies a custom SpamFilter instance for disposable checks.
+	SpamFilter *spamfilter.SpamFilter
 }
 
 // DefaultOptions returns the recommended verification configuration.

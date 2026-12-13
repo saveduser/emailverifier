@@ -62,6 +62,7 @@ jobs:
           stage_dir=$(mktemp -d)
           cp -a php/src php/tests php/composer.json php/README.md php/.gitignore "$stage_dir/"
           cp -a php/libverifier*.so php/libverifier*.dll php/libverifier*.dylib php/libverifier.h "$stage_dir/"
+          [ -f LICENSE ] && cp LICENSE "$stage_dir/"
           cp contract_tests/vectors.json "$stage_dir/tests/vectors.json"
 
           cd "$stage_dir"

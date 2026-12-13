@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"time"
+
+	"github.com/saveduser/emailverifier/go/spamfilter"
 )
 
 // domainOutcome is the internal, per-domain result that is later applied to one
@@ -36,7 +38,15 @@ func VerifyContext(ctx context.Context, email string, opts Options) (Result, err
 
 	outcome, err := resolveDomain(ctx, parsed.Domain, opts)
 	applyOutcome(&res, outcome)
+	res.IsDisposable = isDisposableDomain(parsed.Domain, opts)
 	return res, err
+}
+
+func isDisposableDomain(domain string, opts Options) bool {
+	if opts.SpamFilter != nil && opts.SpamFilter.IsSpammyDomain(domain) {
+		return true
+	}
+	return opts.CheckDisposable && spamfilter.IsBuiltInDisposable(domain)
 }
 
 // resolveDomain resolves a normalized domain to a domain-level outcome.

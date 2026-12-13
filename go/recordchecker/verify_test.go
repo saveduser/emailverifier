@@ -6,6 +6,8 @@ import (
 	"net"
 	"testing"
 	"time"
+
+	"github.com/saveduser/emailverifier/go/spamfilter"
 )
 
 func testOptions(r Resolver, maxRetries int) Options {
@@ -166,5 +168,48 @@ func TestVerifyContextAlreadyCancelled(t *testing.T) {
 	}
 	if res.Status != StatusCancelled {
 		t.Fatalf("status = %q, want %q", res.Status, StatusCancelled)
+	}
+}
+
+func TestVerifyContextAndBatchCheckDisposable(t *testing.T) {
+	resolver := &stubResolver{mxFn: func(context.Context, string) ([]*net.MX, error) {
+		return mxRecords("mx.example.com."), nil
+	}}
+
+	opts := testOptions(resolver, 0)
+	opts.CheckDisposable = true
+	opts.SpamFilter = spamfilter.NewSpamFilter(false, "Custom-Temp.org")
+
+	// Built-in disposable domain
+	res, err := VerifyContext(context.Background(), "user@mailinator.com", opts)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !res.IsDisposable || !res.IsValid {
+		t.Fatalf("expected valid+disposable for mailinator.com, got %+v", res)
+	}
+
+	// Custom disposable domain (case-insensitive)
+	batchRes, err := VerifyBatchContext(context.Background(), []string{
+		"a@custom-temp.org",
+		"b@example.com",
+	}, opts)
+	if err != nil {
+		t.Fatalf("unexpected batch error: %v", err)
+	}
+	if len(batchRes) != 2 {
+		t.Fatalf("len = %d, want 2", len(batchRes))
+	}
+	if !batchRes[0].IsDisposable || batchRes[1].IsDisposable {
+		t.Fatalf("unexpected disposable flags: %+v", batchRes)
+	}
+
+	// Default options leave CheckDisposable disabled
+	defaultRes, err := VerifyContext(context.Background(), "user@mailinator.com", testOptions(resolver, 0))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if defaultRes.IsDisposable {
+		t.Fatalf("expected IsDisposable=false when CheckDisposable is false")
 	}
 }

@@ -86,7 +86,7 @@ jobs:
         run: |
           python -m venv /tmp/wheel-test
           /tmp/wheel-test/bin/pip install python/dist/*.whl
-          /tmp/wheel-test/bin/python -c "import verifier; res = verifier.verify_email_batch_detailed(['bad']); assert len(res) == 1 and res[0]['status'] == 'invalid_syntax', res"
+          /tmp/wheel-test/bin/python -c "import email_domain_verifier, verifier; res = email_domain_verifier.verify_email_batch_detailed(['bad']); assert len(res) == 1 and res[0]['status'] == 'invalid_syntax', res"
 
       - name: Upload Python distributions
         uses: actions/upload-artifact@v4

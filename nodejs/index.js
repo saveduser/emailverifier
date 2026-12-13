@@ -60,7 +60,15 @@ function normalizeBatchOptions(options) {
     throw new TypeError('options must be an object');
   }
   const normalized = {};
-  const keys = ['workers', 'timeoutMs', 'maxRetries', 'retryDelayMs', 'batchTimeoutMs'];
+  const keys = [
+    'workers',
+    'timeoutMs',
+    'maxRetries',
+    'retryDelayMs',
+    'batchTimeoutMs',
+    'checkDisposable',
+    'disposableDomains',
+  ];
   for (const key of keys) {
     if (options[key] !== undefined && options[key] !== null) {
       normalized[key] = options[key];

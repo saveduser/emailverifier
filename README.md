@@ -1,28 +1,72 @@
 # Go Email Verifier
 
 [![Release](https://github.com/saveduser/emailverifier/actions/workflows/release.yml/badge.svg)](https://github.com/saveduser/emailverifier/actions/workflows/release.yml)
+[![npm](https://img.shields.io/npm/v/@anclp/email-verifier)](https://www.npmjs.com/package/@anclp/email-verifier)
+[![PyPI](https://img.shields.io/pypi/v/email-domain-verifier)](https://pypi.org/project/email-domain-verifier/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](./LICENSE)
 
-High-performance email verification engine written in Go, with language-specific packages built on top of a shared native library.
+High-performance email verification engine written in Go, with native FFI packages for Node.js, Python, and PHP built on top of one shared library.
 
-The Go core handles the heavy lifting (syntax validation and DNS mail-routing checks) and is compiled into cross-platform shared libraries (`.so`, `.dll`, `.dylib`) that language wrappers load via FFI.
+The Go core handles the heavy lifting (syntax validation, IDNA normalization, domain deduplication, disposable-domain checks, and DNS mail-routing checks) and is compiled into cross-platform shared libraries (`.so`, `.dll`, `.dylib`) loaded via FFI.
 
 > **Scope:** this library verifies **domain-level DNS mail routing** — syntax,
-> domain existence, MX records, and the SMTP implicit-MX A/AAAA fallback. It does
-> **not** prove that an individual mailbox exists.
+> domain existence, MX records, and the SMTP implicit-MX A/AAAA fallback (plus optional
+> disposable-domain detection). It does **not** prove that an individual mailbox exists.
 
 ## Packages
 
 | Language | Package | Source | Registry |
 | --- | --- | --- | --- |
+| Go | `github.com/saveduser/emailverifier/go` | [`go/`](./go) | [pkg.go.dev](https://pkg.go.dev/github.com/saveduser/emailverifier/go/recordchecker) |
 | Node.js | `@anclp/email-verifier` | [`nodejs/`](./nodejs) | [npm](https://www.npmjs.com/package/@anclp/email-verifier) |
 | Python | `email-domain-verifier` | [`python/`](./python) | [PyPI](https://pypi.org/project/email-domain-verifier/) |
 | PHP | `anclp/email-verifier` | [`php/`](./php) / [`emailverifier-php`](https://github.com/saveduser/emailverifier-php) | Packagist *(via split repo)* |
 
-Each package has its own README with install/usage details:
+## Quick Start
+
+**Node.js**
+```bash
+npm install @anclp/email-verifier
+```
+```js
+const { verifyEmailsBatchDetailedAsync } = require("@anclp/email-verifier");
+const results = await verifyEmailsBatchDetailedAsync(["user@gmail.com", "bad"], { checkDisposable: true });
+```
+
+**Python**
+```bash
+pip install email-domain-verifier
+```
+```python
+from email_domain_verifier import verify_email_batch_detailed
+results = verify_email_batch_detailed(["user@gmail.com", "bad"], {"check_disposable": True})
+```
+
+**PHP (8.1+ with `ext-ffi`)**
+```bash
+composer require anclp/email-verifier
+```
+```php
+$verifier = new \Anclp\EmailVerifier\EmailVerifier();
+$results = $verifier->verifyEmailsBatchDetailed(['user@gmail.com', 'bad'], ['checkDisposable' => true]);
+```
+
+Each package has its own README with full install/usage details:
 
 - Node.js: [`nodejs/README.md`](./nodejs/README.md)
 - Python: [`python/README.md`](./python/README.md)
 - PHP: [`php/README.md`](./php/README.md)
+
+## Benchmark (10,000 emails / 100 unique domains)
+
+Measured on the Cisco Umbrella top-1m dataset (50 real + 50 `.invalid` domains, 10,000 addresses) using batch deduplication and structured results:
+
+| Language | Verification Time | Throughput |
+| --- | --- | --- |
+| Go (`VerifyBatchContext`) | ~434 ms | ~23,049 emails/sec |
+| Python (`verify_email_batch_detailed`) | ~469 ms | ~21,335 emails/sec |
+| Node.js (`verifyEmailsBatchDetailed`) | ~553 ms | ~18,089 emails/sec |
+| PHP (`verifyEmailsBatchDetailed`) | ~1,028 ms | ~9,731 emails/sec |
 
 ## Go API
 

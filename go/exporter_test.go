@@ -204,3 +204,26 @@ func TestVerifyBatchJSONWithOptionsMalformed(t *testing.T) {
 		t.Fatalf("got %q, want []", got)
 	}
 }
+
+func TestVerifyBatchJSONWithOptionsDisposable(t *testing.T) {
+	useExportResolver(t, exportStub{mxFn: func(context.Context, string) ([]*net.MX, error) {
+		return []*net.MX{{Host: "mx.example.com.", Pref: 10}}, nil
+	}})
+
+	raw := verifyBatchJSONWithOptions(
+		context.Background(),
+		`["a@mailinator.com","b@custom-burner.test","c@example.com"]`,
+		`{"checkDisposable":true,"disposableDomains":["custom-burner.test"]}`,
+	)
+
+	var results []recordchecker.Result
+	if err := json.Unmarshal([]byte(raw), &results); err != nil {
+		t.Fatalf("invalid JSON %q: %v", raw, err)
+	}
+	if len(results) != 3 {
+		t.Fatalf("got %d results, want 3", len(results))
+	}
+	if !results[0].IsDisposable || !results[1].IsDisposable || results[2].IsDisposable {
+		t.Fatalf("unexpected disposable flags: %+v", results)
+	}
+}

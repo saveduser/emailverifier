@@ -13,6 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/saveduser/emailverifier/go/recordchecker"
+	"github.com/saveduser/emailverifier/go/spamfilter"
 )
 
 const defaultOperationTimeout = 15 * time.Second
@@ -50,11 +51,13 @@ func verifyCode(parent context.Context, email string) int {
 }
 
 type batchOptionsJSON struct {
-	Workers        *int `json:"workers,omitempty"`
-	TimeoutMs      *int `json:"timeoutMs,omitempty"`
-	MaxRetries     *int `json:"maxRetries,omitempty"`
-	RetryDelayMs   *int `json:"retryDelayMs,omitempty"`
-	BatchTimeoutMs *int `json:"batchTimeoutMs,omitempty"`
+	Workers           *int     `json:"workers,omitempty"`
+	TimeoutMs         *int     `json:"timeoutMs,omitempty"`
+	MaxRetries        *int     `json:"maxRetries,omitempty"`
+	RetryDelayMs      *int     `json:"retryDelayMs,omitempty"`
+	BatchTimeoutMs    *int     `json:"batchTimeoutMs,omitempty"`
+	CheckDisposable   *bool    `json:"checkDisposable,omitempty"`
+	DisposableDomains []string `json:"disposableDomains,omitempty"`
 }
 
 func parseBatchOptions(raw string) (recordchecker.Options, bool) {
@@ -83,6 +86,12 @@ func parseBatchOptions(raw string) (recordchecker.Options, bool) {
 	}
 	if cfg.BatchTimeoutMs != nil {
 		opts.BatchTimeout = time.Duration(*cfg.BatchTimeoutMs) * time.Millisecond
+	}
+	if cfg.CheckDisposable != nil {
+		opts.CheckDisposable = *cfg.CheckDisposable
+	}
+	if len(cfg.DisposableDomains) > 0 {
+		opts.SpamFilter = spamfilter.NewSpamFilter(false, cfg.DisposableDomains...)
 	}
 	return opts, true
 }

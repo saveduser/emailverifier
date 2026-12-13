@@ -6,6 +6,7 @@ import unittest
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT_DIR, "python"))
 
+import email_domain_verifier  # noqa: E402
 import verifier  # noqa: E402
 
 with open(os.path.join(ROOT_DIR, "contract_tests", "vectors.json"), encoding="utf-8") as fh:
@@ -67,6 +68,15 @@ class ContractTest(unittest.TestCase):
     def test_invalid_options_type_raises(self):
         with self.assertRaises(TypeError):
             verifier.verify_email_batch(["bad"], "not-a-dict")
+
+    def test_email_domain_verifier_alias_exports(self):
+        self.assertIs(email_domain_verifier.verify_email, verifier.verify_email)
+        self.assertIs(
+            email_domain_verifier.verify_email_batch_detailed,
+            verifier.verify_email_batch_detailed,
+        )
+        res = email_domain_verifier.verify_email_batch_detailed(["bad"])
+        self.assertEqual(res[0]["status"], "invalid_syntax")
 
 
 if __name__ == "__main__":
